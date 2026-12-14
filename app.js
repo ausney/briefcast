@@ -386,6 +386,7 @@ function loadHotList(sourceKey) {
   box.innerHTML = '<p class="muted">' + escapeHtml(t("loadingTrending")) + "</p>";
   setFeedNote(false);
   if (HOT_CACHE[sourceKey]) {
+    box.innerHTML = "";
     HOT_CACHE[sourceKey].forEach(function (item) { box.appendChild(makeChip(item.title, item)); });
     return;
   }
