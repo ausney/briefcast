@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Briefcast — one click from trending topic to bilingual brief + video script</title>
+<meta name="description" content="Briefcast turns a trending topic into a sourced bilingual (English + Chinese) brief and a short-video script in one click. Built for bilingual creators who publish daily explainers.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">B</div>
+      <div>
+        <h1>Briefcast</h1>
+        <p class="tagline" data-i18n="tagline">One click from a trending topic to a sourced bilingual brief + short-video script.</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="langToggle" class="btn btn-ghost" type="button">中文</button>
+      <button id="demoBtnTop" class="btn btn-ghost" type="button" data-i18n="seeDemo">See a demo</button>
+      <button id="settingsBtn" class="btn btn-ghost" type="button" data-i18n="settings">API settings</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- Step 1: topic -->
+  <section class="card" id="topicCard">
+    <div class="card-head">
+      <span class="step">1</span>
+      <h2 data-i18n="pickTopic">Pick a trending topic</h2>
+      <button id="refreshTrending" class="btn btn-small btn-ghost" type="button" data-i18n="refresh">Refresh</button>
+    </div>
+    <p class="hint" data-i18n="trendingHint">Live from the Hacker News front page — click one, or type your own.</p>
+    <div id="topicChips" class="chips" aria-live="polite">
+      <p class="muted" data-i18n="loadingTrending">Loading trending topics…</p>
+    </div>
+    <div class="topic-input-row">
+      <input id="topicInput" type="text" data-i18n-ph="topicPlaceholder" placeholder="…or type any topic, e.g. Netflix wins the World Cup rights">
+      <button id="useTopicBtn" class="btn btn-primary" type="button" data-i18n="useTopic">Use this topic</button>
+    </div>
+    <p id="currentTopic" class="current-topic" hidden></p>
+  </section>
+
+  <!-- Step 2: sources -->
+  <section class="card" id="sourcesCard">
+    <div class="card-head">
+      <span class="step">2</span>
+      <h2 data-i18n="sources">Candidate sources</h2>
+    </div>
+    <p class="hint" data-i18n="sourcesHint">Related stories gathered for your topic. The brief may only cite from this list — remove anything you don't trust.</p>
+    <div id="sourcesList" class="sources-list">
+      <p class="muted" data-i18n="sourcesEmpty">Pick a topic first and sources will appear here.</p>
+    </div>
+  </section>
+
+  <!-- Step 3: generate -->
+  <section class="card" id="generateCard">
+    <div class="card-head">
+      <span class="step">3</span>
+      <h2 data-i18n="generate">Generate</h2>
+    </div>
+    <p class="hint" id="providerSummary"></p>
+    <div class="generate-row">
+      <button id="generateBtn" class="btn btn-primary btn-big" type="button" data-i18n="generateBtn">Generate brief + script</button>
+      <button id="demoBtn" class="btn btn-big" type="button" data-i18n="seeDemo">See a demo</button>
+    </div>
+    <div id="statusArea" class="status" aria-live="polite"></div>
+  </section>
+
+  <!-- Output -->
+  <section class="card" id="outputCard" hidden>
+    <div class="output-head">
+      <h2 id="outputTitle"></h2>
+      <span id="demoBadge" class="demo-badge" hidden data-i18n="demoBadge">Demo example — pre-generated, no API key used</span>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="en" type="button" role="tab">English brief</button>
+      <button class="tab-btn" data-tab="zh" type="button" role="tab">中文简报</button>
+      <button class="tab-btn" data-tab="script" type="button" role="tab" data-i18n="videoScript">Video script</button>
+    </div>
+    <div id="tab-en" class="tab-panel brief-body"></div>
+    <div id="tab-zh" class="tab-panel brief-body" hidden></div>
+    <div id="tab-script" class="tab-panel" hidden></div>
+    <div class="export-row">
+      <button id="copyEn" class="btn" type="button" data-i18n="copyEn">Copy EN brief</button>
+      <button id="copyZh" class="btn" type="button" data-i18n="copyZh">Copy 中文简报</button>
+      <button id="copyScript" class="btn" type="button" data-i18n="copyScript">Copy script</button>
+      <button id="downloadMd" class="btn btn-primary" type="button" data-i18n="downloadMd">Download Markdown</button>
+    </div>
+  </section>
+
+</main>
+
+<footer class="wrap site-footer">
+  <p data-i18n="footer">Briefcast — built for bilingual creators who publish daily explainers. Your API key never leaves this browser.</p>
+</footer>
+
+<!-- Settings panel -->
+<div id="settingsOverlay" class="overlay" hidden>
+  <div class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="settings-head">
+      <h2 id="settingsTitle" data-i18n="settingsTitle">API settings (bring your own key)</h2>
+      <button id="closeSettings" class="btn btn-small btn-ghost" type="button" aria-label="Close">✕</button>
+    </div>
+    <p class="hint" data-i18n="settingsHint">Briefcast calls an OpenAI-compatible chat API directly from your browser. Your key is stored only in this browser's localStorage and sent only to the endpoint you choose.</p>
+    <label class="field">
+      <span data-i18n="provider">Provider preset</span>
+      <select id="presetSelect">
+        <option value="openai">OpenAI</option>
+        <option value="deepseek">DeepSeek</option>
+        <option value="groq">Groq</option>
+        <option value="gemini">Google Gemini (OpenAI-compatible)</option>
+        <option value="custom">Custom endpoint</option>
+      </select>
+    </label>
+    <label class="field">
+      <span data-i18n="baseUrl">Base URL</span>
+      <input id="baseUrl" type="url" spellcheck="false" placeholder="https://api.openai.com/v1">
+    </label>
+    <label class="field">
+      <span data-i18n="model">Model</span>
+      <input id="modelName" type="text" spellcheck="false" placeholder="gpt-4o-mini">
+    </label>
+    <label class="field">
+      <span data-i18n="apiKey">API key</span>
+      <input id="apiKey" type="password" spellcheck="false" autocomplete="off" placeholder="sk-…">
+    </label>
+    <div class="settings-actions">
+      <button id="clearKey" class="btn btn-ghost" type="button" data-i18n="clearKey">Forget key</button>
+      <button id="saveSettings" class="btn btn-primary" type="button" data-i18n="saveSettings">Save settings</button>
+    </div>
+    <p id="settingsSaved" class="saved-note" hidden data-i18n="settingsSaved">Saved in this browser.</p>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
