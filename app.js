@@ -18,6 +18,7 @@ var PRESETS = {
   deepseek: { baseUrl: "https://api.deepseek.com/v1",                            model: "deepseek-chat" },
   groq:     { baseUrl: "https://api.groq.com/openai/v1",                         model: "llama-3.3-70b-versatile" },
   gemini:   { baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai", model: "gemini-2.0-flash" },
+  nebius:   { baseUrl: "https://api.tokenfactory.nebius.com/v1",                 model: "Qwen/Qwen3-235B-A22B-Instruct-2507" },
   custom:   { baseUrl: "",                                                       model: "" }
 };
 
