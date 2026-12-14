@@ -36,6 +36,13 @@
       <button id="refreshTrending" class="btn btn-small btn-ghost" type="button" data-i18n="refresh">Refresh</button>
     </div>
     <p class="hint" data-i18n="trendingHint">Live from the Hacker News front page — click one, or type your own.</p>
+    <div id="sourceTabs" class="source-tabs" role="tablist" aria-label="Trending sources">
+      <button class="source-tab active" type="button" role="tab" aria-selected="true" data-source="hn">Hacker News</button>
+      <button class="source-tab" type="button" role="tab" aria-selected="false" data-source="weibo">微博热搜</button>
+      <button class="source-tab" type="button" role="tab" aria-selected="false" data-source="zhihu">知乎热榜</button>
+      <button class="source-tab" type="button" role="tab" aria-selected="false" data-source="bili">B站热门</button>
+    </div>
+    <p id="feedNote" class="feed-note" hidden aria-live="polite"></p>
     <div id="topicChips" class="chips" aria-live="polite">
       <p class="muted" data-i18n="loadingTrending">Loading trending topics…</p>
     </div>

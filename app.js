@@ -5,6 +5,13 @@
    endpoint the user chooses. */
 
 var HN_API = "https://hn.algolia.com/api/v1";
+var HOT_API = "https://60s.viki.moe/v2/";
+var HOT_CACHE = {};
+var HOT_SOURCES = {
+  weibo: { label: "微博热搜", path: "weibo", fallback: [{ title: "DeepSeek 新模型发布", url: "https://s.weibo.com/weibo?q=DeepSeek" }, { title: "国产大飞机新进展", url: "https://s.weibo.com/weibo?q=国产大飞机" }, { title: "春季出游目的地推荐", url: "https://s.weibo.com/weibo?q=春季出游" }, { title: "人工智能如何改变日常生活", url: "https://s.weibo.com/weibo?q=人工智能" }] },
+  zhihu: { label: "知乎热榜", path: "zhihu", fallback: [{ title: "为什么年轻人开始重新理解长期主义", url: "https://www.zhihu.com/hot" }, { title: "如何看待人工智能时代的教育", url: "https://www.zhihu.com/hot" }, { title: "有哪些被低估的中国城市", url: "https://www.zhihu.com/hot" }, { title: "普通人如何建立信息判断力", url: "https://www.zhihu.com/hot" }] },
+  bili: { label: "B站热门", path: "bili", fallback: [{ title: "年度热门科技产品盘点", url: "https://www.bilibili.com/v/popular/all" }, { title: "城市骑行路线分享", url: "https://www.bilibili.com/v/popular/all" }, { title: "纪录片里的中国故事", url: "https://www.bilibili.com/v/popular/all" }, { title: "年轻人正在关注的新职业", url: "https://www.bilibili.com/v/popular/all" }] }
+};
 
 var PRESETS = {
   openai:   { baseUrl: "https://api.openai.com/v1",                              model: "gpt-4o-mini" },
@@ -22,6 +29,7 @@ var I18N = {
     pickTopic: "Pick a trending topic",
     refresh: "Refresh",
     trendingHint: "Live from the Hacker News front page — click one, or type your own.",
+    feedUnavailable: "Live feed unavailable — showing fallback topics.",
     loadingTrending: "Loading trending topics…",
     topicPlaceholder: "…or type any topic, e.g. Netflix wins the World Cup rights",
     useTopic: "Use this topic",
@@ -77,6 +85,7 @@ var I18N = {
     pickTopic: "选一个热门话题",
     refresh: "刷新",
     trendingHint: "来自 Hacker News 首页的实时话题——点一个，或自己输入。",
+    feedUnavailable: "实时热榜暂不可用——以下为备用话题。",
     loadingTrending: "正在加载热门话题…",
     topicPlaceholder: "…或输入任意话题，例如：Netflix 拿下世界杯转播权",
     useTopic: "用这个话题",
@@ -235,6 +244,7 @@ var DEMO = {
 var state = {
   lang: localStorage.getItem("briefcast.lang") || "en",
   topic: "",
+  topicSource: "hn",
   sources: [],        /* [{title, url, points, comments}] */
   result: null,       /* generated/demo object */
   isDemo: false,
@@ -296,6 +306,7 @@ function applyI18n() {
   $("langToggle").textContent = state.lang === "en" ? "中文" : "EN";
   updateProviderSummary();
   if (state.topic) showCurrentTopic();
+  if (!$("feedNote").hidden) setFeedNote(true);
 }
 
 /* ------------------------------------------------------------------ */
@@ -344,8 +355,56 @@ function fetchJson(url, timeoutMs) {
     .catch(function (e) { if (timer) clearTimeout(timer); throw e; });
 }
 
-function loadTrending() {
+function setFeedNote(show) {
+  var note = $("feedNote");
+  note.hidden = !show;
+  if (show) note.textContent = t("feedUnavailable");
+}
+function renderHotFallback(sourceKey) {
+  var source = HOT_SOURCES[sourceKey];
   var box = $("topicChips");
+  setFeedNote(true);
+  box.innerHTML = "";
+  source.fallback.forEach(function (item, i) {
+    box.appendChild(makeChip(item.title, { title: item.title, url: item.url, rank: i + 1, source: sourceKey, fallback: true }));
+  });
+}
+function normalizeHotItems(data, sourceKey) {
+  var raw = Array.isArray(data) ? data : (data.data || data.items || data.list || data.result || []);
+  if (!Array.isArray(raw)) raw = [];
+  return raw.map(function (item, i) {
+    if (typeof item === "string") return { title: item, url: "", rank: i + 1, source: sourceKey };
+    var title = item.title || item.name || item.word || item.desc || item.showName;
+    var url = item.url || item.link || item.href || item.mobileUrl || item.targetUrl || "";
+    var heat = item.hot || item.heat || item.hotValue || item.score || item.num;
+    return title ? { title: String(title), url: String(url), rank: item.rank || item.index || i + 1, heat: heat, source: sourceKey } : null;
+  }).filter(function (item) { return item && item.title; }).slice(0, 14);
+}
+function loadHotList(sourceKey) {
+  var box = $("topicChips");
+  var source = HOT_SOURCES[sourceKey];
+  box.innerHTML = '<p class="muted">' + escapeHtml(t("loadingTrending")) + "</p>";
+  setFeedNote(false);
+  if (HOT_CACHE[sourceKey]) {
+    HOT_CACHE[sourceKey].forEach(function (item) { box.appendChild(makeChip(item.title, item)); });
+    return;
+  }
+  fetchJson(HOT_API + source.path)
+    .then(function (data) {
+      var items = normalizeHotItems(data, sourceKey);
+      if (!items.length) throw new Error("empty");
+      HOT_CACHE[sourceKey] = items;
+      box.innerHTML = "";
+      items.forEach(function (item) { box.appendChild(makeChip(item.title, item)); });
+    })
+    .catch(function () { renderHotFallback(sourceKey); });
+}
+function loadTrending(sourceKey) {
+  sourceKey = sourceKey || "hn";
+  state.topicSource = sourceKey;
+  var box = $("topicChips");
+  if (sourceKey !== "hn") { loadHotList(sourceKey); return; }
+  setFeedNote(false);
   box.innerHTML = '<p class="muted">' + escapeHtml(t("loadingTrending")) + "</p>";
   fetchJson(HN_API + "/search?tags=front_page&hitsPerPage=14")
     .then(function (data) {
@@ -365,8 +424,10 @@ function makeChip(title, hit) {
   btn.type = "button";
   btn.className = "chip";
   var meta = "";
-  if (hit && (hit.points != null || hit.num_comments != null)) {
+  if (hit && (hit.points != null || hit.num_comments != null || hit.rank != null || hit.heat != null)) {
     meta = '<span class="chip-meta">' +
+      (hit.rank != null ? "#" + escapeHtml(hit.rank) : "") +
+      (hit.heat != null ? " · " + escapeHtml(hit.heat) : "") +
       (hit.points != null ? hit.points + " " + escapeHtml(t("points")) : "") +
       (hit.num_comments != null ? " · " + hit.num_comments + " " + escapeHtml(t("comments")) : "") +
       "</span>";
@@ -387,6 +448,7 @@ function showCurrentTopic() {
 }
 
 function chooseTopic(topic, seedHit) {
+  state.topicSource = seedHit && seedHit.source ? seedHit.source : "hn";
   state.topic = topic.trim();
   state.isDemo = false;
   $("demoBadge").hidden = true;
@@ -397,6 +459,11 @@ function chooseTopic(topic, seedHit) {
 function gatherSources(seedHit) {
   var list = $("sourcesList");
   list.innerHTML = '<p class="muted">' + escapeHtml(t("gatheringSources")) + "</p>";
+  if (state.topicSource !== "hn") {
+    state.sources = seedHit && seedHit.url ? [{ title: seedHit.title, url: seedHit.url, rank: seedHit.rank, heat: seedHit.heat, source: state.topicSource }] : [];
+    renderSources();
+    return;
+  }
   var q = encodeURIComponent(state.topic);
   fetchJson(HN_API + "/search?query=" + q + "&tags=story&hitsPerPage=20")
     .then(function (data) {
@@ -437,6 +504,8 @@ function renderSources() {
     var meta = s.url;
     if (s.points != null) meta += " · " + s.points + " " + t("points");
     if (s.comments != null) meta += " · " + s.comments + " " + t("comments");
+    if (s.rank != null) meta += " · #" + s.rank;
+    if (s.heat != null) meta += " · " + s.heat;
     row.innerHTML =
       '<span class="source-num">' + (i + 1) + "</span>" +
       '<span class="source-main"><a href="' + escapeHtml(s.url) + '" target="_blank" rel="noopener noreferrer">' +
@@ -470,6 +539,7 @@ function buildPrompt() {
 
   var system = [
     "You are Briefcast, an editor who writes daily explainer briefs for bilingual (English + Chinese) creators.",
+    state.topicSource !== "hn" ? "This topic came from a Chinese hot-list feed. Treat the listed link as the candidate source itself; cite only listed sources and label unconfirmed figures as reported (据报)." : "" ,
     "Hard rules:",
     "1. Cite ONLY from the candidate sources provided by the user. Never invent sources, quotes, figures, dates or URLs.",
     "2. Label unconfirmed or reported figures as \"reported\" (据报 in Chinese). Never present estimates, analyst forecasts or third-party reports as official results.",
@@ -767,7 +837,17 @@ function init() {
   applyI18n();
   loadTrending();
 
-  $("refreshTrending").addEventListener("click", loadTrending);
+  document.querySelectorAll(".source-tab").forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      document.querySelectorAll(".source-tab").forEach(function (item) {
+        var active = item === tab;
+        item.classList.toggle("active", active);
+        item.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      loadTrending(tab.getAttribute("data-source"));
+    });
+  });
+  $("refreshTrending").addEventListener("click", function () { loadTrending(state.topicSource || "hn"); });
   $("useTopicBtn").addEventListener("click", function () {
     var v = $("topicInput").value.trim();
     if (!v) { setStatus(escapeHtml(t("needTopic")), "error"); return; }
