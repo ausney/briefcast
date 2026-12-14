@@ -116,6 +116,11 @@ body {
 .muted { color: var(--muted); }
 
 /* Topic chips */
+.source-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 14px 0 8px; border-bottom: 1px solid var(--line); }
+.source-tab { appearance: none; border: none; background: transparent; color: var(--muted); border-bottom: 2px solid transparent; padding: 7px 10px; font: inherit; font-size: 13.5px; cursor: pointer; }
+.source-tab:hover { color: var(--ink); }
+.source-tab.active { color: var(--accent-dark); border-bottom-color: var(--accent); font-weight: 700; }
+.feed-note { margin: 8px 0 10px; color: var(--muted); font-size: 12.5px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 .chip {
   appearance: none;
