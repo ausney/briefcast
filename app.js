@@ -381,25 +381,63 @@ function normalizeHotItems(data, sourceKey) {
     return title ? { title: String(title), url: String(url), rank: item.rank || item.index || i + 1, heat: heat, source: sourceKey } : null;
   }).filter(function (item) { return item && item.title; }).slice(0, 14);
 }
+function hotStorageKey(sourceKey) { return "briefcast-hot-" + sourceKey; }
+function saveHotItems(sourceKey, items) {
+  try {
+    localStorage.setItem(hotStorageKey(sourceKey),
+      JSON.stringify({ savedAt: Date.now(), items: items }));
+  } catch (e) { /* storage unavailable — live data still shows */ }
+}
+function loadSavedHotItems(sourceKey) {
+  try {
+    var raw = localStorage.getItem(hotStorageKey(sourceKey));
+    if (!raw) return null;
+    var saved = JSON.parse(raw);
+    var fresh = saved && saved.savedAt && (Date.now() - saved.savedAt < 24 * 60 * 60 * 1000);
+    return (fresh && Array.isArray(saved.items) && saved.items.length) ? saved.items : null;
+  } catch (e) { return null; }
+}
+function renderHotItems(sourceKey, items, showNote) {
+  var box = $("topicChips");
+  setFeedNote(!!showNote);
+  box.innerHTML = "";
+  items.forEach(function (item) { box.appendChild(makeChip(item.title, item)); });
+}
+function fetchHotItems(sourceKey) {
+  var source = HOT_SOURCES[sourceKey];
+  return fetchJson(HOT_API + source.path).then(function (data) {
+    var items = normalizeHotItems(data, sourceKey);
+    if (!items.length) throw new Error("empty");
+    return items;
+  });
+}
 function loadHotList(sourceKey) {
   var box = $("topicChips");
-  var source = HOT_SOURCES[sourceKey];
   box.innerHTML = '<p class="muted">' + escapeHtml(t("loadingTrending")) + "</p>";
   setFeedNote(false);
   if (HOT_CACHE[sourceKey]) {
-    box.innerHTML = "";
-    HOT_CACHE[sourceKey].forEach(function (item) { box.appendChild(makeChip(item.title, item)); });
+    renderHotItems(sourceKey, HOT_CACHE[sourceKey], false);
     return;
   }
-  fetchJson(HOT_API + source.path)
-    .then(function (data) {
-      var items = normalizeHotItems(data, sourceKey);
-      if (!items.length) throw new Error("empty");
-      HOT_CACHE[sourceKey] = items;
-      box.innerHTML = "";
-      items.forEach(function (item) { box.appendChild(makeChip(item.title, item)); });
+  fetchHotItems(sourceKey)
+    .catch(function () {
+      /* The 60s API rate-limits in bursts (HTTP 429) — one delayed
+         retry clears a good share of those before giving up. */
+      return new Promise(function (resolve) { setTimeout(resolve, 2500); })
+        .then(function () { return fetchHotItems(sourceKey); });
     })
-    .catch(function () { renderHotFallback(sourceKey); });
+    .then(function (items) {
+      HOT_CACHE[sourceKey] = items;
+      saveHotItems(sourceKey, items);
+      renderHotItems(sourceKey, items, false);
+    })
+    .catch(function () {
+      /* Prefer the last real list this browser saw (under a day old)
+         over the generic curated topics. */
+      var saved = loadSavedHotItems(sourceKey);
+      if (saved) renderHotItems(sourceKey, saved, true);
+      else renderHotFallback(sourceKey);
+    });
 }
 function loadTrending(sourceKey) {
   sourceKey = sourceKey || "hn";
