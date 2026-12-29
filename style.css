@@ -194,6 +194,9 @@ body {
 
 /* Generate */
 .generate-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.demo-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.demo-picker-label { font-size: 14px; color: var(--muted); }
+.demo-picker .chip { margin: 0; }
 .status { margin-top: 14px; font-size: 14.5px; }
 .status:empty { margin-top: 0; }
 .status .loading { color: var(--muted); }

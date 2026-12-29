@@ -44,7 +44,13 @@ var I18N = {
     copyEn: "Copy EN brief",
     copyZh: "Copy 中文简报",
     copyScript: "Copy script",
+    copyNarration: "Copy narration (EN)",
+    copySubtitles: "Copy subtitles （中文）",
+    downloadSrtEn: "Download SRT (EN)",
+    downloadSrtZh: "Download SRT （中文）",
     downloadMd: "Download Markdown",
+    demoExamples: "No-key demo examples:",
+    previousCleared: "Previous result cleared — it belonged to the old topic. Generate again for this topic, or load a demo.",
     footer: "Briefcast — built for bilingual creators who publish daily explainers. Your API key never leaves this browser.",
     settingsTitle: "API settings (bring your own key)",
     settingsHint: "Briefcast calls an OpenAI-compatible chat API directly from your browser. Your key is stored only in this browser's localStorage and sent only to the endpoint you choose.",
@@ -100,7 +106,13 @@ var I18N = {
     copyEn: "复制英文简报",
     copyZh: "复制中文简报",
     copyScript: "复制脚本",
+    copyNarration: "复制旁白 (EN)",
+    copySubtitles: "复制字幕（中文）",
+    downloadSrtEn: "下载 SRT (EN)",
+    downloadSrtZh: "下载 SRT（中文）",
     downloadMd: "下载 Markdown",
+    demoExamples: "无需密钥的演示示例：",
+    previousCleared: "上一条结果已清除——它属于旧话题。请为这个话题重新生成，或加载一个演示。",
     footer: "Briefcast——为每天发布双语解读的创作者而做。你的 API 密钥不会离开这个浏览器。",
     settingsTitle: "API 设置（自带密钥）",
     settingsHint: "Briefcast 直接从你的浏览器调用兼容 OpenAI 的聊天 API。密钥只保存在本浏览器的 localStorage 中，只发送到你选择的接口。",
@@ -239,6 +251,91 @@ var DEMO = {
   ]
 };
 
+/* Two more no-key demo examples (judge feedback: more than one demo).
+   Same structure and citation rules as DEMO: cite only listed sources,
+   unconfirmed figures labelled reported / 据报. Sample content. */
+var DEMO_RAM = {
+  topic: "Why the price of RAM is spiking",
+  title_en: "Why RAM suddenly costs more: AI servers are drinking the memory supply",
+  title_zh: "内存为什么突然涨价：AI 服务器正在喝干内存供应",
+  brief_en: {
+    lede: "If you have priced a laptop or a memory kit lately, you have met the spike. The cause is not your local shop: the same factories that make PC memory now make high-bandwidth memory (HBM) for AI servers, and AI buyers book capacity years ahead. Contract prices for commodity DRAM have risen by a reported double-digit percentage in recent quarters, and analysts disagree on when relief comes. This demo brief separates what is documented from what is only reported.",
+    what_happened: "**Capacity moved.** The three big memory makers — Samsung, SK hynix and Micron — have shifted wafer capacity toward HBM for AI accelerators, because it carries far higher margins. That leaves less supply for ordinary DDR5 and LPDDR used in PCs and phones.\n\n**Buyers stockpiled.** PC and phone makers, fearing shortages, reportedly pulled orders forward, which tightened the spot market further. Retail kit prices followed contract prices up with a lag.",
+    what_people_saying: "**Analysts** say the squeeze lasts while AI capex stays hot; **PC makers** warn of higher laptop prices or smaller base memory; **gamers and builders** complain that a mid-range 32GB kit now costs what a high-end kit did. Memory makers say they are adding capacity, but new lines take years, not quarters.",
+    numbers_market: "- **Reported:** commodity DRAM contract prices up a double-digit percentage quarter on quarter in recent reports — treat any single figure as reported, not confirmed, until a maker publishes it.\n- **Documented direction:** HBM revenue share at the big three has risen sharply in their filings; exact shares differ by company and quarter.\n- **No number yet:** nobody has published a credible date for prices returning to the old level.",
+    disagreement: "**How long?** Optimists see new capacity and weaker PC demand easing prices within a year; pessimists say AI orders are booked so far ahead that consumer memory stays tight longer. Both sides cite the same capacity data and read it differently.",
+    watch: "- Quarterly contract-price reports from TrendForce and the makers' earnings calls.\n- Whether laptop makers cut base memory or raise prices first.\n- HBM capacity announcements — every wafer for HBM is a wafer not making DDR5."
+  },
+  brief_zh: {
+    lede: "如果你最近看过笔记本或内存条的价格，你已经撞上这轮涨价了。原因不在你家楼下的店：做电脑内存的工厂，现在也在为 AI 服务器做高带宽内存（HBM），而 AI 买家提前几年就订走了产能。据报，普通 DRAM 的合约价近几个季度以两位数百分比上涨，分析师对何时缓解看法不一。这篇演示简报把已证实的和仅属据报的分开讲。",
+    what_happened: "**产能被挪走了。**三星、SK 海力士、美光三大内存厂商把晶圆产能转向利润高得多的 AI 加速器用 HBM，留给电脑和手机用的普通 DDR5、LPDDR 就少了。\n\n**买家提前囤货。**据报，电脑和手机厂商怕缺货而提前下单，现货市场被进一步收紧，零售内存条价格随后跟涨。",
+    what_people_saying: "**分析师**说，只要 AI 资本开支还热，紧缺就会持续；**电脑厂商**警告笔记本要么涨价、要么缩减标配内存；**玩家和装机用户**抱怨中端 32GB 套条卖出了高端套条的价。内存厂商说在扩产，但新产线要以年计，不是以季度计。",
+    numbers_market: "- **据报：**普通 DRAM 合约价近几个季度环比上涨两位数百分比——在厂商正式公布之前，任何单一数字都只能算据报，不能算已确认。\n- **已证实的方向：**三大厂商财报中 HBM 收入占比明显上升，具体比例因公司和季度而异。\n- **还没有的数字：**没人给出价格回到旧水平的可信日期。",
+    disagreement: "**会持续多久？**乐观派认为新产能加上电脑需求走弱，一年内价格就能松动；悲观派说 AI 订单订得太远，消费级内存会紧更久。双方看的是同一份产能数据，读法完全不同。",
+    watch: "- TrendForce 的季度合约价报告和厂商财报电话会。\n- 笔记本厂商先砍标配内存，还是先涨价。\n- HBM 扩产消息——给 HBM 的每一片晶圆，都是没在做 DDR5 的一片。"
+  },
+  video_title_en: "Why RAM Costs So Much Now (Blame the AI Servers)",
+  video_title_zh: "内存为什么这么贵（怪 AI 服务器）",
+  script: [
+    { time: "0:00–0:25", narration_en: "Priced a memory kit lately? A mid-range 32 gigabytes now costs what the fancy stuff used to. Your local shop is not scamming you — the world's memory factories have a richer customer now: AI servers.", subtitle_zh: "最近看过内存条价格吗？中端 32GB 现在卖出了以前高端条的价。不是商家坑你——全球内存工厂有了更有钱的客户：AI 服务器。" },
+    { time: "0:25–0:55", narration_en: "Samsung, SK hynix and Micron make both ordinary RAM and HBM, the stacked memory inside AI accelerators. HBM earns far more per wafer, so capacity moved. Less DDR5 for laptops and phones, same demand, higher prices. Simple, and brutal.", subtitle_zh: "三星、SK 海力士和美光既做普通内存，也做 AI 加速器里的堆叠内存 HBM。HBM 每片晶圆赚得更多，产能就挪过去了。笔记本和手机的 DDR5 变少，需求不变，价格自然涨。简单，也残酷。" },
+    { time: "0:55–1:25", narration_en: "Then fear made it worse. PC and phone makers reportedly pulled orders forward so they would not run dry, and that stockpiling tightened the market again. Contract prices reportedly jumped by double digits in a quarter — reported, note, because no maker has published one official figure.", subtitle_zh: "然后恐慌让情况更糟。据报电脑和手机厂商提前下单怕断供，囤货又把市场收紧了一轮。合约价据报一个季度涨了两位数——注意是据报，因为还没有厂商公布一个官方数字。" },
+    { time: "1:25–1:55", narration_en: "How long does it last? That is the real argument. Optimists see new factories and soft PC demand easing things within a year. Pessimists point at AI orders booked years ahead. New memory lines take years to build, not quarters, so nobody can just switch the tap back on.", subtitle_zh: "会持续多久？这才是真正的争论。乐观派觉得新工厂加上电脑需求走弱，一年内就能缓解。悲观派指着提前几年订满的 AI 订单。新产线要建几年，不是几个季度，没人能一下把水龙头开回去。" },
+    { time: "1:55–2:20", narration_en: "What should you do? If you need RAM now, buy what you need and skip the panic upgrade. If you can wait, watch two things: the quarterly contract-price reports, and whether laptop makers cut base memory or raise prices first. That tells you which way the wind is blowing.", subtitle_zh: "你该怎么办？现在就需要内存，就买够用的，别恐慌升级。能等的话，看两件事：季度合约价报告，以及笔记本厂商先砍标配内存还是先涨价。那能告诉你风向。" },
+    { time: "2:20–2:45", narration_en: "The short version: AI did not just eat the GPUs, it ate the memory too, and your next laptop is paying the bill. Tell me in the comments — did RAM prices change what you bought this year?", subtitle_zh: "一句话总结：AI 不只吃掉了显卡，也吃掉了内存，你的下一台笔记本在买单。评论区告诉我——内存涨价改变了你今年买的东西吗？" }
+  ],
+  sources: [
+    { title: "TrendForce — memory industry research and contract-price reporting (demo source)", url: "https://www.trendforce.com/" },
+    { title: "Micron — investor relations and earnings materials (demo source)", url: "https://investors.micron.com/" },
+    { title: "SK hynix — newsroom (demo source)", url: "https://news.skhynix.com/" },
+    { title: "Wikipedia — High Bandwidth Memory (demo source)", url: "https://en.wikipedia.org/wiki/High_Bandwidth_Memory" }
+  ]
+};
+
+var DEMO_SNOW = {
+  topic: "Why is snow white?",
+  title_en: "Why snow is white when ice is clear: a million tiny mirrors",
+  title_zh: "冰是透明的，雪为什么是白的：一百万面小镜子",
+  brief_en: {
+    lede: "A single ice crystal is nearly transparent, and a glass of water is clear — so why is a field of snow blindingly white? Because snow is not one crystal but millions of tiny ice grains with air between them, and every boundary between ice and air bends and reflects light. After enough bounces, all colours come back to your eyes equally, and equal colours read as white. The same scattering is why fresh snow reflects most of the sunlight that hits it.",
+    what_happened: "**One crystal vs many.** Light passing through a single clear crystal mostly goes straight through. In snow, light hits grain after grain; at each ice–air surface part of it reflects in a new direction. Physicists call this multiple scattering.\n\n**All colours equally.** The grains are far larger than the wavelength of visible light, so red, green and blue are scattered about equally. Nothing is absorbed preferentially, so the reflected light keeps the colour of sunlight: white.",
+    what_people_saying: "**Teachers** use snow to explain why crushed ice and foam look white while the solid material does not. **Climate scientists** care for a harder reason: snow's reflectivity, its albedo, bounces solar energy back to space, and when snow melts into darker ground the planet absorbs more heat — a feedback loop they track by satellite.",
+    numbers_market: "- **Reported in textbooks:** fresh snow reflects roughly 80–90% of incoming sunlight (albedo about 0.8–0.9); old, dirty or melting snow reflects much less, reportedly down toward 0.4–0.6.\n- **For comparison:** open ocean reflects only about 6% of sunlight, which is why losing snow and sea ice matters for warming.\n- Exact values depend on grain size, sun angle and impurities — any single number without those conditions is a simplification.",
+    disagreement: "**White, or just bright?** At sunset snow looks pink or blue because the light itself has changed colour; the snow is faithfully reflecting what arrives. The disagreement is only about words — the scattering explanation is settled physics.",
+    watch: "- Satellite albedo records each spring: how early the white cover retreats.\n- Wildfire soot and dust landing on snow, which darkens it and speeds melt.\n- The first snowfall where you live — compare fresh snow with a week-old pile and you can see albedo change with your own eyes."
+  },
+  brief_zh: {
+    lede: "单个冰晶几乎透明，一杯水也是清的——那为什么一片雪地白得晃眼？因为雪不是一块晶体，而是数百万颗小冰粒，中间夹着空气，光在每一个冰与空气的界面上都会折射和反射。弹跳足够多次之后，所有颜色都同样地回到你的眼睛里，颜色相等，看起来就是白色。同样的散射，也让新雪能反射掉照在它身上的大部分阳光。",
+    what_happened: "**一块晶体和一堆冰粒的区别。**光穿过单个透明晶体时大多直穿过去。在雪里，光一颗接一颗地撞上冰粒，在每个冰—空气界面上都有一部分被反射到新方向。物理学家管这叫多次散射。\n\n**所有颜色一视同仁。**冰粒比可见光的波长大得多，所以红、绿、蓝被散射的程度差不多。没有哪种颜色被优先吸收，反射回来的光保持阳光的颜色：白色。",
+    what_people_saying: "**老师**用雪来解释为什么碎冰和泡沫看起来是白的，而整块材料不是。**气候科学家**在意的理由更实际：雪的反射率，也就是反照率，能把太阳能量弹回太空；雪化成深色地面后，地球吸收更多热量——这是他们用卫星追踪的一个反馈循环。",
+    numbers_market: "- **教科书里常引用的数字：**新雪反射约 80%–90% 的入射阳光（反照率约 0.8–0.9）；旧雪、脏雪或融化中的雪反射少得多，据报可降到 0.4–0.6 左右。\n- **对比一下：**开阔海面只反射约 6% 的阳光，所以雪和海冰消失对变暖影响很大。\n- 精确数值取决于冰粒大小、太阳角度和杂质——不带条件的单一数字都是简化。",
+    disagreement: "**是白，还是只是亮？**日落时雪看起来粉红或发蓝，因为光本身变了颜色；雪只是忠实地反射到达的光。分歧只在用词上——散射这个解释是已经定论的物理。",
+    watch: "- 每年春天卫星记录的反照率：白色覆盖退得多早。\n- 落在雪上的野火烟尘和灰尘，会让雪变暗、加速融化。\n- 你住的地方的第一场雪——把新雪和放了一周的雪堆比一比，肉眼就能看到反照率的变化。"
+  },
+  video_title_en: "Ice Is Clear. So Why Is Snow White?",
+  video_title_zh: "冰是透明的，雪为什么是白的？",
+  script: [
+    { time: "0:00–0:25", narration_en: "Hold an ice cube up to the light: clear. Now look at a field of snow: blinding white. Same stuff, frozen water. So where does the white come from? Short answer: a million tiny mirrors, all bouncing sunlight back at you.", subtitle_zh: "把冰块举到光下：透明的。再看一片雪地：白得晃眼。同样的东西，都是冻住的水。白色是从哪来的？简短回答：一百万面小镜子，把阳光全弹回你眼睛里。" },
+    { time: "0:25–0:55", narration_en: "Snow is not one crystal. It is millions of tiny ice grains with air trapped between them. Light entering the snow hits a grain, reflects, hits another, reflects again — physicists call it multiple scattering. After enough bounces, the light escapes back out the top.", subtitle_zh: "雪不是一块晶体，而是数百万颗小冰粒，中间夹着空气。光进入雪里，撞上一颗冰粒、反射、再撞上一颗、再反射——物理学家管这叫多次散射。弹跳足够多次后，光从雪面逃了出来。" },
+    { time: "0:55–1:25", narration_en: "Here is the key: the grains are much bigger than the wavelength of light, so red, green and blue all get scattered equally. Nothing is absorbed, nothing is tinted. Equal colours coming back at your eyes is exactly what your brain calls white.", subtitle_zh: "关键在这里：冰粒比光的波长大得多，所以红、绿、蓝被同样地散射。没有颜色被吸收，也没有被染色。所有颜色同样地回到眼睛里，正是大脑所说的白色。" },
+    { time: "1:25–1:55", narration_en: "And it is not just pretty. Fresh snow reflects a reported eighty to ninety percent of the sunlight that hits it. The open ocean reflects about six percent. So when snow melts and dark ground shows through, the planet suddenly absorbs far more heat. Scientists track that whiteness from satellites every spring.", subtitle_zh: "这不只是好看。据报新雪能反射照在它身上的 80% 到 90% 的阳光，而开阔海面只反射约 6%。所以雪一化、深色地面露出来，地球突然吸收多得多的热量。科学家每年春天都用卫星追踪这片白色。" },
+    { time: "1:55–2:20", narration_en: "That is also why old snow looks grey. Dust and soot settle into it, grains grow and clump, and more light gets absorbed instead of bouncing out. Same physics, dirtier mirrors. At sunset the snow turns pink for the opposite reason: the light arriving is pink, and the snow just reports it faithfully.", subtitle_zh: "这也是旧雪发灰的原因。灰尘和烟尘落进去，冰粒长大结块，更多光被吸收而不是弹出来。物理没变，只是镜子脏了。日落时雪变粉红则相反：到达的光是粉红的，雪只是忠实地报告。" },
+    { time: "2:20–2:45", narration_en: "So snow is white because it is broken — a million clear crystals, shattered into a hall of mirrors. Next snowfall, compare the fresh layer with the week-old pile by the road. You are watching the planet's reflectivity change with your own eyes.", subtitle_zh: "所以雪是白的，是因为它碎了——一百万块透明晶体，碎成了一座镜子大厅。下次下雪，把新雪和路边放了一周的雪堆比一比。你正亲眼看着地球的反射率变化。" }
+  ],
+  sources: [
+    { title: "NSIDC — Snow albedo and reflectivity (demo source)", url: "https://nsidc.org/learn/parts-cryosphere/snow/science-snow" },
+    { title: "NASA Science — Earth's albedo (demo source)", url: "https://science.nasa.gov/" },
+    { title: "Wikipedia — Snow (demo source)", url: "https://en.wikipedia.org/wiki/Snow" },
+    { title: "Wikipedia — Albedo (demo source)", url: "https://en.wikipedia.org/wiki/Albedo" }
+  ]
+};
+
+var DEMOS = [
+  { label_en: "Netflix World Cup rights", label_zh: "Netflix 世界杯转播权", data: DEMO },
+  { label_en: "Why RAM prices spike", label_zh: "内存为什么涨价", data: DEMO_RAM },
+  { label_en: "Why snow is white", label_zh: "雪为什么是白的", data: DEMO_SNOW }
+];
+
 /* ------------------------------------------------------------------ */
 /* State                                                               */
 /* ------------------------------------------------------------------ */
@@ -249,6 +346,7 @@ var state = {
   sources: [],        /* [{title, url, points, comments}] */
   result: null,       /* generated/demo object */
   isDemo: false,
+  demoIndex: -1,
   busy: false
 };
 
@@ -487,12 +585,27 @@ function showCurrentTopic() {
   el.innerHTML = "<strong>" + escapeHtml(t("currentTopic")) + ":</strong> " + escapeHtml(state.topic);
 }
 
+/* Judge feedback #1: switching topic must never leave the old brief/script
+   sitting under the new topic and sources. Clear it outright. */
+function clearOutput() {
+  var hadResult = !!state.result;
+  state.result = null;
+  state.isDemo = false;
+  state.demoIndex = -1;
+  $("outputCard").hidden = true;
+  $("demoBadge").hidden = true;
+  $("outputTitle").textContent = "";
+  ["en", "zh", "script"].forEach(function (n) { $("tab-" + n).innerHTML = ""; });
+  document.querySelectorAll(".demo-chip.selected").forEach(function (c) { c.classList.remove("selected"); });
+  return hadResult;
+}
+
 function chooseTopic(topic, seedHit) {
   state.topicSource = seedHit && seedHit.source ? seedHit.source : "hn";
   state.topic = topic.trim();
-  state.isDemo = false;
-  $("demoBadge").hidden = true;
+  var cleared = clearOutput();
   showCurrentTopic();
+  if (cleared) setStatus(escapeHtml(t("previousCleared")), "ok");
   gatherSources(seedHit);
 }
 
@@ -777,17 +890,41 @@ function switchTab(name) {
   });
 }
 
-function loadDemo() {
-  state.topic = DEMO.topic;
-  state.sources = DEMO.sources.map(function (s) { return { title: s.title, url: s.url }; });
-  state.result = DEMO;
+function loadDemo(index) {
+  var demo = (DEMOS[index] || DEMOS[0]).data;
+  state.topic = demo.topic;
+  state.sources = demo.sources.map(function (s) { return { title: s.title, url: s.url }; });
+  state.result = demo;
   state.isDemo = true;
+  state.demoIndex = index || 0;
   document.querySelectorAll(".chip.selected").forEach(function (c) { c.classList.remove("selected"); });
+  document.querySelectorAll(".demo-chip").forEach(function (c, i) {
+    c.classList.toggle("selected", i === (index || 0));
+  });
   showCurrentTopic();
   renderSources();
   renderResult();
   setStatus(escapeHtml(t("demoLoaded")), "ok");
   $("outputCard").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/* Judge feedback #2: more than one no-key example, one click each. */
+function renderDemoPicker() {
+  var box = $("demoPicker");
+  if (!box) return;
+  box.innerHTML = "";
+  var label = document.createElement("span");
+  label.className = "demo-picker-label";
+  label.textContent = t("demoExamples");
+  box.appendChild(label);
+  DEMOS.forEach(function (demo, i) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "chip demo-chip";
+    btn.textContent = state.lang === "zh" ? demo.label_zh : demo.label_en;
+    btn.addEventListener("click", function () { loadDemo(i); });
+    box.appendChild(btn);
+  });
 }
 
 /* ------------------------------------------------------------------ */
@@ -823,6 +960,63 @@ function scriptMarkdown(result) {
       "**字幕（中文）：**" + beat.subtitle_zh, "");
   });
   return lines.join("\n");
+}
+
+/* Judge feedback #3: script export editors can drop straight into a
+   timeline — narration / subtitles as plain text, and real .srt files. */
+function scriptPlainText(result, field) {
+  var lines = [field === "narration_en" ? result.video_title_en : result.video_title_zh, ""];
+  result.script.forEach(function (beat) {
+    lines.push("[" + beat.time + "] " + beat[field], "");
+  });
+  return lines.join("\n");
+}
+
+function parseBeatTime(time) {
+  /* "0:00–0:25" (en dash or hyphen) -> {start, end} in seconds, or null */
+  var m = String(time || "").match(/(\d+):(\d{1,2})(?::(\d{1,2}))?\s*[–—-]\s*(\d+):(\d{1,2})(?::(\d{1,2}))?/);
+  if (!m) return null;
+  function secs(a, b, c) {
+    return c !== undefined ? (+a) * 3600 + (+b) * 60 + (+c) : (+a) * 60 + (+b);
+  }
+  return { start: secs(m[1], m[2], m[3]), end: secs(m[4], m[5], m[6]) };
+}
+
+function srtTimestamp(totalSeconds) {
+  var s = Math.max(0, Math.round(totalSeconds));
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  return pad(Math.floor(s / 3600)) + ":" + pad(Math.floor((s % 3600) / 60)) + ":" + pad(s % 60) + ",000";
+}
+
+function scriptSrt(result, field) {
+  var blocks = [];
+  var fallbackStart = 0;
+  result.script.forEach(function (beat, i) {
+    var range = parseBeatTime(beat.time);
+    var start = range ? range.start : fallbackStart;
+    var end = range && range.end > range.start ? range.end : start + 5;
+    fallbackStart = end;
+    blocks.push((i + 1) + "\n" + srtTimestamp(start) + " --> " + srtTimestamp(end) + "\n" + beat[field]);
+  });
+  return blocks.join("\n\n") + "\n";
+}
+
+function downloadText(filename, text, mime) {
+  var blob = new Blob([text], { type: mime || "text/plain;charset=utf-8" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+}
+
+function downloadSrt(field, suffix) {
+  if (!state.result) return;
+  var slug = state.topic.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+  downloadText("briefcast-" + slug + "-" + suffix + ".srt",
+    scriptSrt(state.result, field), "application/x-subrip;charset=utf-8");
 }
 
 function fullMarkdown() {
@@ -875,6 +1069,7 @@ function downloadMarkdown() {
 /* ------------------------------------------------------------------ */
 function init() {
   applyI18n();
+  renderDemoPicker();
   loadTrending();
 
   document.querySelectorAll(".source-tab").forEach(function (tab) {
@@ -899,8 +1094,8 @@ function init() {
   });
 
   $("generateBtn").addEventListener("click", generate);
-  $("demoBtn").addEventListener("click", loadDemo);
-  $("demoBtnTop").addEventListener("click", loadDemo);
+  $("demoBtn").addEventListener("click", function () { loadDemo(0); });
+  $("demoBtnTop").addEventListener("click", function () { loadDemo(0); });
 
   document.querySelectorAll(".tab-btn").forEach(function (b) {
     b.addEventListener("click", function () { switchTab(b.getAttribute("data-tab")); });
@@ -915,12 +1110,26 @@ function init() {
   $("copyScript").addEventListener("click", function () {
     if (state.result) copyText(scriptMarkdown(state.result));
   });
+  $("copyNarration").addEventListener("click", function () {
+    if (state.result) copyText(scriptPlainText(state.result, "narration_en"));
+  });
+  $("copySubtitles").addEventListener("click", function () {
+    if (state.result) copyText(scriptPlainText(state.result, "subtitle_zh"));
+  });
+  $("downloadSrtEn").addEventListener("click", function () { downloadSrt("narration_en", "en"); });
+  $("downloadSrtZh").addEventListener("click", function () { downloadSrt("subtitle_zh", "zh"); });
   $("downloadMd").addEventListener("click", downloadMarkdown);
 
   $("langToggle").addEventListener("click", function () {
     state.lang = state.lang === "en" ? "zh" : "en";
     localStorage.setItem("briefcast.lang", state.lang);
     applyI18n();
+    renderDemoPicker();
+    if (state.isDemo) {
+      document.querySelectorAll(".demo-chip").forEach(function (c, i) {
+        c.classList.toggle("selected", i === state.demoIndex);
+      });
+    }
     renderSources();
     if (state.result) renderResult();
   });
